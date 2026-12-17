@@ -1,6 +1,6 @@
-# NaruGems
+# Chronicles of Naru
 
-The group's official vault of Naru's greatest verbal accidents. It has a 3D cartoon Naru who says his lines, a vault of gem cards with laugh votes (Pebble → Diamond), a world map pinning where each line was said, a "best gem ever" vote with write-ins, two quizzes, a Naru-ify text generator, and an Add form. Nobody needs to log in.
+The group's official vault of Naru's greatest verbal accidents. It has an animated Naru face you can make laugh or cry (with sound), a vault of gem cards with laugh votes (Pebble → Diamond), a world map pinning where each line was said, a "best gem ever" vote with write-ins, two quizzes, a Naru-ify text generator, and an Add form. Nobody needs to log in.
 
 It costs $0. The site is static and hosted on **GitHub Pages**. Shared data lives on the **Supabase** free tier.
 
