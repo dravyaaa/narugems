@@ -1,13 +1,13 @@
 # NaruGems
 
-The group's official vault of Naru's greatest verbal accidents. You can browse gems, decode what he meant, laugh-vote gems up the rarity ladder (Pebble → Quartz → Ruby → Sapphire → Diamond), play the "What did he mean?" quiz, Naru-ify any sentence, and add new gems. Nobody needs to log in.
+The group's official vault of Naru's greatest verbal accidents. It has a 3D cartoon Naru who says his lines, a vault of gem cards with laugh votes (Pebble → Diamond), a world map pinning where each line was said, a "best gem ever" vote with write-ins, two quizzes, a Naru-ify text generator, and an Add form. Nobody needs to log in.
 
 It costs $0. The site is static and hosted on **GitHub Pages**. Shared data lives on the **Supabase** free tier.
 
 ## Files
 - `index.html` – the whole site
 - `config.js` – your Supabase URL and public key go here (empty = demo mode)
-- `supabase/setup.sql` – sets up the database: tables, safety rules, laugh voting, admin delete
+- `supabase/setup.sql` – sets up the database: tables, safety rules, laughs, the best-gem vote, admin delete, and loads the original 23 gems
 
 ## Turning on the shared vault (one time, about 5 minutes)
 1. Create a free account at https://supabase.com and a **New project**. Any name and region work; save the DB password somewhere.
