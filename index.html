@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NaruGems</title>
+<meta name="claude:search" content="A playful shared tracker of a friend's funniest mixed-up words, mangled idioms and malapropisms, collected by a group of friends. Visitors browse a vault of gem cards, reveal what he actually meant, laugh-vote to raise a gem's rarity, play a guess-the-meaning quiz, and run a sentence generator that scrambles phrases. Bold ruby, sapphire and gold jewel-box look, like a quote wall or blooper hall of fame.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M14 6h36l12 16-30 36L2 22z%27 fill=%27%23c8102e%27/%3E%3C/svg%3E">
+<meta property="og:title" content="NaruGems">
+<meta property="og:description" content="The official vault of Naru's greatest verbal accidents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--ruby:#c8102e;--ruby2:#9e0b23;--sap:#1446d6;--gold:#ffc629;
+--bg:light-dark(#fff7ef,#14090c);--card:light-dark(#ffffff,#24121a);--ink:light-dark(#22121a,#fbeef0);--mut:light-dark(#6d5560,#c9aab4);--line:light-dark(#f0d9dd,#3a2029);--chip:light-dark(#fde6ea,#3a1621)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+
+/* hero */
+header{background:var(--ruby);color:#fff;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 85% 20%,#ff3d5a 0 18%,transparent 19%),
+ radial-gradient(circle at 8% 110%,var(--ruby2) 0 30%,transparent 31%);opacity:.6}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(24px,5vw,56px)}
+.logo{display:flex;align-items:center;gap:12px;font-family:"Baloo 2";font-weight:800;font-size:22px}
+.logo svg{width:40px;height:40px}
+.hero h1{font-size:clamp(40px,7vw,72px);margin:18px 0 10px;letter-spacing:-.01em}
+.hero p.lede{font-size:18px;max-width:34ch;margin:0 0 22px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px}
+.stat{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 12px 10px}
+.stat b{display:block;font-family:"Baloo 2";font-size:clamp(26px,4vw,36px);line-height:1;color:var(--gold)}
+.stat span{font-size:13px;opacity:.9}
+
+/* gem of the day flip card */
+.gotd{perspective:1200px}
+.gotd .tag{display:inline-flex;gap:8px;align-items:center;background:var(--gold);color:#3a2400;font-weight:800;border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:12px}
+.flip{position:relative;height:clamp(240px,32vw,300px);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:28px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;justify-content:center;box-shadow:0 18px 0 rgba(0,0,0,.22)}
+.front{background:#fff;color:#22121a}
+.back{background:var(--sap);color:#fff;transform:rotateY(180deg)}
+.face small{font-weight:800;font-size:14px;opacity:.7}
+.face q{font-family:"Baloo 2";font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:8px 0}
+.face .ctx{font-size:15px;opacity:.8}
+.gbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;padding:12px 20px;min-height:44px;font-weight:800;background:#fff;color:var(--ruby);box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.gold{background:var(--gold);color:#3a2400}
+.btn.sap{background:var(--sap);color:#fff}
+.btn.ruby{background:var(--ruby);color:#fff}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:10px 16px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--ruby);color:#fff}
+main section{display:none;padding-block:28px 64px}
+main section.show{display:block}
+h2{font-size:clamp(32px,4.5vw,44px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+
+/* vault controls */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input,.tools select{min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px}
+.tools input{flex:1 1 240px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--sap);border-color:var(--sap);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.gem{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;position:relative;animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.gem .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rar{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px 3px 6px;color:#fff}
+.rar svg{width:18px;height:18px}
+.cat{font-size:13px;font-weight:700;color:var(--mut)}
+.gem q{font-family:"Baloo 2";font-weight:800;font-size:25px;line-height:1.12}
+.meant{border:0;text-align:left;background:var(--chip);color:var(--ink);border-radius:14px;padding:10px 12px;min-height:44px;font-weight:700}
+.meant span{filter:blur(6px);transition:filter .3s}
+.meant.open span{filter:none}
+.meant em{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.gem .ctx{color:var(--mut);font-size:15px;margin:0}
+.gem .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:13px;color:var(--mut)}
+.lol{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;min-height:40px;padding:6px 14px;font-weight:800;display:flex;gap:6px;align-items:center}
+.lol.on{background:var(--gold);border-color:var(--gold);color:#3a2400}
+.del{border:0;background:none;color:var(--mut);text-decoration:underline;min-height:40px;padding:0 6px;font-size:13px}
+.del.sure{color:var(--ruby);font-weight:800}
+.empty{border:3px dashed var(--line);border-radius:22px;padding:40px 20px;text-align:center;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+
+/* quiz */
+.quiz{max-width:760px}
+.qcard{background:var(--sap);color:#fff;border-radius:28px;padding:clamp(22px,4vw,36px)}
+.qcard small{font-weight:800;opacity:.8}
+.qcard q{display:block;font-family:"Baloo 2";font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.1;margin:6px 0 20px}
+.opts{display:grid;gap:10px}
+.opt{border:0;text-align:left;border-radius:16px;padding:14px 16px;min-height:52px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+.opt:hover{background:rgba(255,255,255,.24)}
+.opt.right{background:var(--gold);color:#3a2400}
+.opt.wrong{background:var(--ruby);opacity:.85}
+.score{display:flex;gap:18px;margin:18px 0;font-weight:800;flex-wrap:wrap}
+.score b{font-family:"Baloo 2";font-size:30px;color:var(--ruby)}
+
+/* naruify */
+.nf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+textarea,.form input,.form select{width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;min-height:48px}
+textarea{min-height:150px;resize:vertical}
+.out{background:var(--ruby);color:#fff;border-radius:22px;padding:22px;font-family:"Baloo 2";font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.2;min-height:150px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+/* form */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px}
+.form label{display:grid;gap:6px;font-weight:800;font-size:15px}
+.form .full{grid-column:1/-1}
+.form .hint{font-weight:500;color:var(--mut);font-size:13px}
+.msg{font-weight:800;margin-top:6px}
+footer{background:var(--sap);color:#fff;padding:28px 0;font-size:14px}
+.admbtn{background:none;border:0;color:#fff;text-decoration:underline;font-size:14px;min-height:32px;padding:0 4px}
+.admform{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.admform input{border:0;border-radius:12px;padding:10px 12px;min-height:44px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.spark{position:fixed;pointer-events:none;width:14px;height:14px;z-index:50;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.2);opacity:0}}
+
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.nf{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="gem" viewBox="0 0 64 64"><path d="M14 6h36l12 16-30 36L2 22z" fill="currentColor"/><path d="M2 22h60M14 6l8 16 10 36M50 6l-8 16-10 36M22 22l10-16 10 16" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header>
+ <div class="wrap hero">
+  <div>
+   <div class="logo"><svg style="color:var(--gold)"><use href="#gem"/></svg>NaruGems</div>
+   <h1>Every word he's ever mangled, kept safe.</h1>
+   <p class="lede">The group's official vault of Naru's greatest verbal accidents. Flip one, laugh at it, add the next one the moment it happens.</p>
+   <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>gems collected</span></div>
+    <div class="stat"><b id="sMonth">0</b><span>this month</span></div>
+    <div class="stat"><b id="sDays">–</b><span>days since last gem</span></div>
+    <div class="stat"><b id="sLol">0</b><span>laughs given</span></div>
+   </div>
+  </div>
+  <div class="gotd">
+   <div class="tag"><svg width="16" height="16"><use href="#gem"/></svg>Gem of the day</div>
+   <div class="flip" id="flip" role="button" tabindex="0" aria-label="Flip to see what he meant">
+    <div class="face front"><small>Naru said</small><q id="gSaid">Loading the vault…</q><div class="ctx" id="gCtx"></div></div>
+    <div class="face back"><small>What he meant</small><q id="gMeant"></q><div class="ctx" id="gBy"></div></div>
+   </div>
+   <div class="gbtns">
+    <button class="btn gold" id="gFlip">Translate from Naru</button>
+    <button class="btn" id="gShuffle">Random gem</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+ <a href="#vault">The vault</a>
+ <a href="#quiz">What did he mean?</a>
+ <a href="#naruify">Naru-ify it</a>
+ <a href="#add">Add a gem</a>
+</div></nav>
+
+<main class="wrap">
+ <section id="s-vault">
+  <h2>The vault</h2>
+  <p class="sub">Tap a blurred line to decode it. Laughs raise a gem's rarity, from Pebble all the way to Diamond.</p>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search gems, e.g. pasghetti" aria-label="Search gems">
+   <select id="sort" aria-label="Sort">
+    <option value="new">Newest first</option>
+    <option value="lol">Funniest first</option>
+    <option value="old">Oldest first</option>
+   </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="status"></p>
+ </section>
+
+ <section id="s-quiz">
+  <div class="quiz">
+   <h2>What did he mean?</h2>
+   <p class="sub">We show you the gem. You decode it. Prove you speak fluent Naru.</p>
+   <div class="score"><span>Score <b id="qs">0</b></span><span>Streak <b id="qk">0</b></span><span>Best streak <b id="qb">0</b></span></div>
+   <div id="qbox"></div>
+  </div>
+ </section>
+
+ <section id="s-naruify">
+  <h2>Naru-ify it</h2>
+  <p class="sub">Type a perfectly normal sentence. Get it back the way Naru would say it.</p>
+  <div class="nf">
+   <div>
+    <textarea id="nfIn" aria-label="Your sentence">For all intents and purposes, it's a piece of cake, so let's nip it in the bud.</textarea>
+    <div class="presets" id="presets"></div>
+    <button class="btn ruby" id="nfGo">Naru-ify</button>
+   </div>
+   <div class="out" id="nfOut" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section id="s-add">
+  <h2>Add a gem</h2>
+  <p class="sub">He just said something? Get it in while it's fresh. Everyone in the group sees it right away.</p>
+  <form class="form" id="form">
+   <label class="full">What Naru said<input id="fSaid" required maxlength="200" placeholder="We need to take it with a grain of sugar"></label>
+   <label class="full">What he actually meant <span class="hint">Leave blank if nobody knows</span><input id="fMeant" maxlength="200" placeholder="Take it with a grain of salt"></label>
+   <label class="full">The scene <span class="hint">Where, when, what was going on</span><textarea id="fCtx" maxlength="400" style="min-height:90px" placeholder="Group dinner, arguing about whether the reviews were fake"></textarea></label>
+   <label>Type of gem<select id="fCat"></select></label>
+   <label>When<input id="fDate" type="date"></label>
+   <label class="full">Reported by<input id="fBy" maxlength="40" placeholder="Your name"></label>
+   <div class="full"><button class="btn ruby" type="submit" id="fGo">Add to the vault</button><div class="msg" id="fMsg" aria-live="polite"></div></div>
+  </form>
+ </section>
+</main>
+
+<footer><div class="wrap"><span>NaruGems · Built with love and zero mercy.</span><span>Said something dumb? Too late. It's a gem now. · <button id="adm" class="admbtn">Admin</button></span></div>
+<div class="wrap" id="admBox" hidden><form id="admForm" class="admform"><label for="admCode">Admin passcode</label><input id="admCode" type="password" autocomplete="off"><button class="btn gold">Unlock</button><span id="admMsg"></span></form></div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+const CATS=["Mixed idiom","Wrong word","Mispronounced","Spoonerism","Made-up word","Other"];
+const TIERS=[[0,"Pebble","#8a7d82"],[1,"Quartz","#e07a8f"],[3,"Ruby","#c8102e"],[6,"Sapphire","#1446d6"],[10,"Diamond","#00a3b4"]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem("ng_"+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("ng_"+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem("ng_"+k)}catch{}}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const parseDay=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null};
+const fmt=s=>{const d=parseDay(s);return d?d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):""};
+
+let me=ls.get("me",null);
+if(!me){me="v"+Math.random().toString(36).slice(2,12);ls.set("me",me)}
+let gems=[],cat="All",open=new Set(),pendingDel=null,gIdx=0,adminCode=ls.get("admin",null);
+
+/* ---------- storage: Supabase when configured, otherwise a demo kept in this browser ---------- */
+const CFG=window.NARU_CONFIG||{};
+const live=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const store=live?(()=>{
+ const base=CFG.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/";
+ const req=async(path,opt={})=>{const r=await fetch(base+path,{...opt,headers:{apikey:CFG.supabaseKey,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(!r.ok){const e=new Error(await r.text().catch(()=>r.statusText));e.status=r.status;throw e}
+  const t=await r.text();return t?JSON.parse(t):null};
+ const rpc=(fn,body)=>req("rpc/"+fn,{method:"POST",body:JSON.stringify(body)});
+ return{
+  async load(){const rows=await req("gems_view?select=*&order=created.desc");
+   return rows.map(r=>({id:r.id,said:r.said,meant:r.meant,ctx:r.ctx,cat:r.cat,date:r.date,by:r.by,created:Date.parse(r.created)||0,laughs:r.laughs|0,mine:(r.voters||[]).includes(me)}))},
+  add:g=>req("gems",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({said:g.said,meant:g.meant||null,ctx:g.ctx||null,cat:g.cat,date:g.date,by:g.by||null})}),
+  laugh:id=>rpc("toggle_laugh",{p_gem:id,p_voter:me}),
+  del:id=>rpc("delete_gem",{p_id:id,p_code:adminCode||""}).then(ok=>{if(!ok)throw Object.assign(new Error("bad code"),{status:403})}),
+  checkAdmin:code=>rpc("check_admin",{p_code:code})
+ }})():(()=>{
+ const SAMPLE=[
+  {id:"s1",said:"We'll cross that bridge when we burn it",meant:"We'll cross that bridge when we come to it",cat:"Mixed idiom",date:"2026-12-10"},
+  {id:"s2",said:"It's a doggy-dog world out there",meant:"It's a dog-eat-dog world",cat:"Wrong word",date:"2026-12-12"},
+  {id:"s3",said:"Can I get an expresso with extra pasghetti?",meant:"An espresso. And spaghetti. Separately.",cat:"Mispronounced",date:"2026-12-14"},
+  {id:"s4",said:"That's a whole nother can of beans",meant:"That's a whole other can of worms",cat:"Mixed idiom",date:"2026-12-16"}
+ ].map((g,i)=>({...g,ctx:"Sample gem for demo mode.",by:"Sample",created:i+1,laughs:0,mine:false}));
+ let rows=ls.get("demo",null)||SAMPLE;const save=()=>ls.set("demo",rows);
+ return{
+  async load(){return rows.map(r=>({...r}))},
+  async add(g){rows.unshift({...g,id:"d"+Date.now(),created:Date.now(),laughs:0,mine:false});save()},
+  async laugh(id){const r=rows.find(x=>x.id==id);if(r){r.mine=!r.mine;r.laughs+=r.mine?1:-1;save()}},
+  async del(id){rows=rows.filter(x=>x.id!=id);save()},
+  async checkAdmin(){return true}
+ }})();
+
+const tier=n=>TIERS.filter(t=>n>=t[0]).pop();
+
+/* ---------- sparkles ---------- */
+function burst(x,y,n=18){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cs=["#ffc629","#c8102e","#1446d6","#ffffff","#ff3d5a"];
+ for(let i=0;i<n;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","spark");s.innerHTML='<use href="#gem"/>';
+  s.style.left=x+"px";s.style.top=y+"px";s.style.color=cs[i%cs.length];const a=Math.random()*6.28,r=60+Math.random()*120;
+  s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r-40+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
+}
+const burstAt=el=>{const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)};
+
+/* ---------- stats + gem of the day ---------- */
+function stats(){
+ $("sTotal").textContent=gems.length;
+ const t=today().slice(0,7);
+ $("sMonth").textContent=gems.filter(g=>(g.date||"").startsWith(t)).length;
+ const last=gems.map(g=>parseDay(g.date)).filter(Boolean).sort((a,b)=>b-a)[0];
+ $("sDays").textContent=last?Math.max(0,Math.round((parseDay(today())-last)/864e5)):"–";
+ $("sLol").textContent=gems.reduce((a,g)=>a+g.laughs,0);
+}
+function daily(){
+ if(!gems.length){showG(null);return}
+ const seed=[...today()].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+ gIdx=seed%gems.length;showG(gems[gIdx]);
+}
+function showG(g){
+ $("flip").classList.remove("on");
+ $("gSaid").textContent=g?g.said:"The vault is empty. For now.";
+ $("gCtx").textContent=g?(g.ctx||""):"Add the first gem below and it shows up here.";
+ setTimeout(()=>{$("gMeant").textContent=g?(g.meant||"Honestly? Nobody knows."):"";$("gBy").textContent=g?[g.by&&"Reported by "+g.by,fmt(g.date)].filter(Boolean).join(" · "):""},g?350:0);
+}
+const flip=()=>{$("flip").classList.toggle("on");if($("flip").classList.contains("on"))burstAt($("flip"))};
+$("flip").onclick=flip;$("flip").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();flip()}};
+$("gFlip").onclick=flip;
+$("gShuffle").onclick=()=>{if(gems.length<2)return;let i;do{i=Math.floor(Math.random()*gems.length)}while(i==gIdx);gIdx=i;showG(gems[i])};
+
+/* ---------- vault ---------- */
+function chips(){
+ const counts={};gems.forEach(g=>counts[g.cat||"Other"]=(counts[g.cat||"Other"]||0)+1);
+ $("chips").innerHTML=["All",...CATS].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c==cat}">${esc(c)} ${c=="All"?gems.length:(counts[c]||0)}</button>`).join("");
+}
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();grid()};
+function grid(){
+ const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+ let list=gems.filter(g=>(cat=="All"||(g.cat||"Other")==cat)&&(!q||[g.said,g.meant,g.ctx,g.by].join(" ").toLowerCase().includes(q)));
+ list.sort((a,b)=>s=="lol"?b.laughs-a.laughs||b.created-a.created:s=="old"?(a.date||"").localeCompare(b.date||"")||a.created-b.created:(b.date||"").localeCompare(a.date||"")||b.created-a.created);
+ if(!list.length){$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">${gems.length?"No gems match that. Yet.":"No gems yet. Be the first to <a href=\"#add\">add one</a>."}</div>`;return}
+ $("grid").innerHTML=list.map(g=>{const t=tier(g.laughs),o=open.has(g.id);
+  return `<article class="gem" data-id="${esc(g.id)}">
+  <div class="top"><span class="rar" style="background:${t[2]}"><svg><use href="#gem"/></svg>${t[1]}</span><span class="cat">${esc(g.cat||"Other")}</span></div>
+  <q>${esc(g.said)}</q>
+  <button class="meant${o?" open":""}" data-a="reveal"><em>${o?"What he meant":"Tap to decode"}</em><span>${esc(g.meant||"Nobody knows. Not even Naru.")}</span></button>
+  ${g.ctx?`<p class="ctx">${esc(g.ctx)}</p>`:""}
+  <div class="foot"><span>${esc([g.by&&"by "+g.by,fmt(g.date)].filter(Boolean).join(" · "))}</span>
+   <span style="display:flex;align-items:center;gap:4px">${adminCode?`<button class="del${pendingDel==g.id?" sure":""}" data-a="del">${pendingDel==g.id?"Really delete?":"Delete"}</button>`:""}
+   <button class="lol${g.mine?" on":""}" data-a="lol" aria-pressed="${g.mine}">Ha <b>${g.laughs}</b></button></span></div>
+ </article>`}).join("");
+}
+$("q").oninput=grid;$("sort").onchange=grid;
+let busy=false;
+$("grid").onclick=async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".gem").dataset.id,g=gems.find(x=>x.id==id);if(!g)return;
+ if(b.dataset.a=="reveal"){open.has(id)?open.delete(id):(open.add(id),burstAt(b));grid();return}
+ if(b.dataset.a=="lol"){
+  if(busy)return;busy=true;
+  g.mine=!g.mine;g.laughs+=g.mine?1:-1;if(g.mine)burstAt(b);renderAll();
+  try{await store.laugh(id)}catch(err){g.mine=!g.mine;g.laughs+=g.mine?1:-1;renderAll();say("That laugh didn't save. Try again.")}
+  busy=false;return}
+ if(b.dataset.a=="del"){
+  if(pendingDel!=id){pendingDel=id;grid();setTimeout(()=>{if(pendingDel==id){pendingDel=null;grid()}},4000);return}
+  pendingDel=null;
+  try{await store.del(id);gems=gems.filter(x=>x.id!=id);renderAll()}catch(err){say(err.status==403?"Admin passcode was rejected.":"Delete failed. Try again.")}}
+};
+const say=t=>{$("status").textContent=t};
+
+/* ---------- quiz ---------- */
+let qs=0,qk=0,qb=ls.get("best",0),cur=null;$("qb").textContent=qb;
+function quiz(){
+ const pool=gems.filter(g=>g.meant);
+ if(pool.length<4){$("qbox").innerHTML=`<div class="empty">The quiz unlocks at 4 gems with a known meaning. ${pool.length} so far.</div>`;return}
+ let g;do{g=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&cur&&g.id==cur.id);cur=g;
+ const wrong=pool.filter(x=>x.id!=g.id&&x.meant!=g.meant).sort(()=>Math.random()-.5).slice(0,3);
+ const opts=[g,...wrong].sort(()=>Math.random()-.5);
+ $("qbox").innerHTML=`<div class="qcard"><small>Naru said</small><q>${esc(g.said)}</q><div class="opts">${opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(o.meant)}</button>`).join("")}</div></div>`;
+}
+$("qbox").onclick=e=>{
+ const b=e.target.closest(".opt");if(!b||b.closest(".opts").dataset.done)return;b.closest(".opts").dataset.done=1;
+ const ok=b.dataset.id==cur.id;
+ document.querySelectorAll(".opt").forEach(x=>{if(x.dataset.id==cur.id)x.classList.add("right")});
+ if(ok){qs++;qk++;burstAt(b)}else{b.classList.add("wrong");qk=0}
+ if(qk>qb){qb=qk;ls.set("best",qb)}
+ $("qs").textContent=qs;$("qk").textContent=qk;$("qb").textContent=qb;
+ setTimeout(quiz,ok?1100:1800);
+};
+
+/* ---------- naru-ify ---------- */
+const IDIOMS=[["for all intents and purposes","for all intensive purposes"],["nip it in the bud","nip it in the butt"],["piece of cake","slice of pie"],["grain of salt","grain of sugar"],["once in a blue moon","once in a purple moon"],["spill the beans","spill the peas"],["hit the nail on the head","hit the nail on the thumb"],["break the ice","break the fridge"],["the last straw","the last spaghetti"],["cut to the chase","cut to the cheese"],["peace of mind","piece of mind"],["a blessing in disguise","a blessing in the skies"],["beat around the bush","beat around the bus"],["it's not rocket science","it's not rocket surgery"],["moot point","mute point"],["scapegoat","escape goat"],["supposedly","supposably"],["especially","expecially"],["espresso","expresso"],["specifically","pacifically"],["regardless","irregardless"],["mischievous","mischievious"],["literally","litch-rally"],["spaghetti","pasghetti"],["library","liberry"],["across","acrost"],["probably","probly"],["definitely","defiantly"]];
+const WORDS={"bad":"badder","good":"goodest","think":"thinked","really":"realistically","basically":"basicly","whatever":"whatevs-ever","actually":"factually","important":"impotent","interesting":"intresting"};
+function naruify(t){
+ let s=" "+t+" ",hits=0;
+ for(const [a,b] of IDIOMS){const r=new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\']/g,"\\$&")+"\\b","i");if(r.test(s)){s=s.replace(r,m=>m[0]==m[0].toUpperCase()?b[0].toUpperCase()+b.slice(1):b);hits++}}
+ s=s.replace(/\b[a-z]+\b/gi,w=>{const k=w.toLowerCase();if(WORDS[k]&&Math.random()<.7){hits++;return WORDS[k]}return w});
+ const ws=[...s.matchAll(/\b([b-df-hj-np-tv-z])([a-z]{3,})\s+([b-df-hj-np-tv-z])([a-z]{3,})\b/gi)];
+ if(ws.length&&(hits<2||Math.random()<.6)){const m=ws[Math.floor(Math.random()*ws.length)];
+  s=s.replace(m[0],m[3]+m[2]+" "+m[1]+m[4]);hits++}
+ if(!hits){s=s.replace(/\b(\w)(\w)(\w{3,})\b/,(m,a,b,c)=>a+c[0]+b+c.slice(1))}
+ return s.trim();
+}
+const PRESETS=["It's not rocket science, just take it with a grain of salt.","Let's cut to the chase and spill the beans.","I probably need an espresso, especially on Mondays.","That was the last straw, regardless of what you think."];
+$("presets").innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p.split(" ").slice(0,4).join(" "))}…</button>`).join("");
+$("presets").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("nfIn").value=PRESETS[b.dataset.i];go()};
+function go(){const v=$("nfIn").value.trim();$("nfOut").textContent=v?naruify(v):"Type something first. Even Naru needs material.";burstAt($("nfOut"))}
+$("nfGo").onclick=go;$("nfOut").textContent=naruify($("nfIn").value);
+
+/* ---------- add form ---------- */
+$("fCat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("fDate").value=today();$("fBy").value=ls.get("by","");
+$("form").onsubmit=async e=>{
+ e.preventDefault();
+ const said=$("fSaid").value.trim();if(!said){$("fSaid").focus();return}
+ const by=$("fBy").value.trim();ls.set("by",by);
+ const lastAdd=ls.get("lastAdd",0);if(Date.now()-lastAdd<15000){$("fMsg").textContent="Easy there. Give it a few seconds between gems.";return}
+ const doc={said,meant:$("fMeant").value.trim(),ctx:$("fCtx").value.trim(),cat:$("fCat").value,date:$("fDate").value||today(),by};
+ $("fGo").disabled=true;$("fMsg").textContent="Polishing…";
+ try{await store.add(doc);ls.set("lastAdd",Date.now());burstAt($("fGo"));burst(innerWidth/2,innerHeight/3,30);
+  $("fMsg").textContent="Gem secured. Naru will never live this down.";
+  ["fSaid","fMeant","fCtx"].forEach(i=>$(i).value="");$("fDate").value=today();await refresh();
+ }catch(err){$("fMsg").textContent="That didn't save. Check your connection and try again."}
+ finally{$("fGo").disabled=false}
+};
+
+/* ---------- admin ---------- */
+function adminUI(){$("adm").textContent=adminCode?"Leave admin mode":"Admin"}
+$("adm").onclick=()=>{if(adminCode){adminCode=null;ls.del("admin");adminUI();grid();return}$("admBox").hidden=!$("admBox").hidden;if(!$("admBox").hidden)$("admCode").focus()};
+$("admForm").onsubmit=async e=>{e.preventDefault();const c=$("admCode").value;
+ try{if(await store.checkAdmin(c)){adminCode=c;ls.set("admin",c);$("admBox").hidden=true;$("admCode").value="";adminUI();grid();say("Admin mode on: delete buttons are showing.")}else $("admMsg").textContent="Wrong passcode."}
+ catch{$("admMsg").textContent="Couldn't check the passcode."}};
+adminUI();
+
+/* ---------- routing ---------- */
+const VIEWS=["vault","quiz","naruify","add"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"vault";
+ VIEWS.forEach(x=>$("s-"+x).classList.toggle("show",x==v));
+ document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")=="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(v=="quiz"&&!$("qbox").innerHTML)quiz();
+}
+addEventListener("hashchange",route);route();
+
+function renderAll(){stats();chips();grid();if(!$("flip").classList.contains("on")&&!gems.some(g=>$("gSaid").textContent==g.said))daily();if($("s-quiz").classList.contains("show")&&!cur)quiz()}
+
+/* ---------- load + keep fresh ---------- */
+async function refresh(){
+ try{gems=(await store.load()).filter(g=>g.said);renderAll();
+  say(live?"":"Demo mode: gems are saved only in this browser until the shared database is connected.")}
+ catch(err){say(gems.length?"Couldn't refresh. Showing what we had.":"The vault can't be reached right now. Try again in a minute.")}
+}
+renderAll();say("Opening the vault…");refresh();
+if(live){setInterval(()=>{if(!document.hidden&&!busy)refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()})}
+}
+</script>
+</body>
+</html>
